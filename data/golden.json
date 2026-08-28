@@ -1,0 +1,134 @@
+[
+  {
+    "question": "How many vacation days do full-time employees get per year?",
+    "relevant_sources": [
+      "hr-policy.md"
+    ]
+  },
+  {
+    "question": "Can I carry unused vacation into next year?",
+    "relevant_sources": [
+      "hr-policy.md"
+    ]
+  },
+  {
+    "question": "How much notice is required before parental leave?",
+    "relevant_sources": [
+      "hr-policy.md"
+    ]
+  },
+  {
+    "question": "Who has to approve a contractor renewal?",
+    "relevant_sources": [
+      "hr-policy.md"
+    ]
+  },
+  {
+    "question": "What is the deadline for submitting expenses?",
+    "relevant_sources": [
+      "hr-policy.md"
+    ]
+  },
+  {
+    "question": "How many days a week can I work from home?",
+    "relevant_sources": [
+      "hr-policy.md"
+    ]
+  },
+  {
+    "question": "What does ERR_5521 mean and how do I fix it?",
+    "relevant_sources": [
+      "it-runbook.md"
+    ]
+  },
+  {
+    "question": "My VPN certificate was revoked, what now?",
+    "relevant_sources": [
+      "it-runbook.md"
+    ]
+  },
+  {
+    "question": "How long is my account locked after failed logins?",
+    "relevant_sources": [
+      "it-runbook.md"
+    ]
+  },
+  {
+    "question": "What are the password complexity requirements?",
+    "relevant_sources": [
+      "it-runbook.md"
+    ]
+  },
+  {
+    "question": "How long does production database access last?",
+    "relevant_sources": [
+      "it-runbook.md"
+    ]
+  },
+  {
+    "question": "I forgot my login credentials, how do I get back in?",
+    "relevant_sources": [
+      "it-runbook.md"
+    ]
+  },
+  {
+    "question": "How many approvals does a pull request touching authentication need?",
+    "relevant_sources": [
+      "engineering-handbook.md"
+    ]
+  },
+  {
+    "question": "Can I deploy to production on a Friday?",
+    "relevant_sources": [
+      "engineering-handbook.md"
+    ]
+  },
+  {
+    "question": "What is the response time for a P2 incident?",
+    "relevant_sources": [
+      "engineering-handbook.md"
+    ]
+  },
+  {
+    "question": "How long is an on-call rotation?",
+    "relevant_sources": [
+      "engineering-handbook.md"
+    ]
+  },
+  {
+    "question": "What test coverage do new services need?",
+    "relevant_sources": [
+      "engineering-handbook.md"
+    ]
+  },
+  {
+    "question": "How often do encryption keys rotate?",
+    "relevant_sources": [
+      "security-policy.md"
+    ]
+  },
+  {
+    "question": "How quickly must I report a suspected security incident?",
+    "relevant_sources": [
+      "security-policy.md"
+    ]
+  },
+  {
+    "question": "Can I upload customer data to an external AI tool?",
+    "relevant_sources": [
+      "security-policy.md"
+    ]
+  },
+  {
+    "question": "How long does a third-party vendor security review take?",
+    "relevant_sources": [
+      "security-policy.md"
+    ]
+  },
+  {
+    "question": "What counts as Restricted data?",
+    "relevant_sources": [
+      "security-policy.md"
+    ]
+  }
+]

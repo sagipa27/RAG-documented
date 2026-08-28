@@ -1,0 +1,42 @@
+# ---- Secrets -------------------------------------------------------------
+# .env holds your OPENAI_API_KEY. Never commit it. .env.example is the
+# tracked template - keep it in sync when you add a setting.
+.env
+.env.*
+!.env.example
+
+# ---- Python --------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Virtual environments ------------------------------------------------
+.venv/
+venv/
+env/
+
+# ---- Generated RAG artefacts ---------------------------------------------
+# The vector index is a *derived* artefact: `python main.py ingest` rebuilds it
+# from data/corpus/ in seconds. Committing it would mean committing a binary
+# SQLite blob that changes on every ingest and is tied to one embedding model.
+# Source of truth is the corpus + the config, not the index.
+data/index/
+
+# Local model weights, if you ever cache them inside the project.
+models/
+.cache/
+
+# ---- Editors / OS --------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ---- Deliberately TRACKED (do not ignore) --------------------------------
+# data/corpus/     - the knowledge base itself, and the input to every eval
+# data/golden.json - the golden set; it is test data, treat it like tests
