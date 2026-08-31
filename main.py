@@ -61,8 +61,41 @@ def cmd_status(_: argparse.Namespace) -> int:
     return 0
 
 
+def _check_api_key() -> str | None:
+    """
+    Fail fast and legibly when the generation key is missing.
+
+    Worth doing before the pipeline runs at all: without this, you pay for
+    embedding + reranking, wait for the cross-encoder to load, and *then* get a
+    40-line traceback ending in a 401. Cheap checks belong before expensive work.
+    """
+    import os
+
+    #* Cheap checks belong before expensive work.
+    var = "ANTHROPIC_API_KEY" if settings.llm_provider == "anthropic" else "OPENAI_API_KEY"
+    key = os.environ.get(var, "")
+
+    if not key:
+        return f"{var} is not set."
+    #! The .env.example template ships placeholders ending in "..." - a very
+    #! common "it doesn't work" cause, and indistinguishable from a real key
+    #! until the API rejects it 40 lines into a traceback.
+    if key.endswith("...") or key in {"sk-proj-...", "sk-ant-..."}:
+        return f"{var} is still the placeholder from .env.example ({key!r})."
+    return None
+
+
 def cmd_ask(args: argparse.Namespace) -> int:
     from rag.chain import RagPipeline
+
+    problem = _check_api_key()
+    if problem:
+        print(f"\n  Cannot answer: {problem}")
+        print("\n  Edit .env and set a real key. Only `ask` needs one --")
+        print("  `ingest`, `inspect`, `eval` and the examples/ labs all run offline.\n")
+        print(f'  Meanwhile, to see the retrieval half of this exact question:\n'
+              f'    python main.py inspect "{args.question}"\n')
+        return 1
 
     pipeline = RagPipeline(settings, corpus_for_bm25=_bm25_corpus())
     result = pipeline.answer(args.question)

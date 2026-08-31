@@ -42,11 +42,11 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # ------------------------------------------------------------------ paths
+    #* ---------------------------------------------------------------- paths
     corpus_dir: Path = PROJECT_ROOT / "data" / "corpus"
     index_dir: Path = PROJECT_ROOT / "data" / "index"
 
-    # ------------------------------------------------------------- generation
+    #* ----------------------------------------------------------- generation
     # The generation model is a swappable dependency, like the embedding model.
     # Keeping the provider behind a setting means you can re-run the same eval
     # set against two vendors and compare - which is the only honest way to
@@ -57,10 +57,10 @@ class Settings(BaseSettings):
     #               claude-haiku-4-5-20251001 (cheap rewriting/routing)
     llm_provider: Literal["openai", "anthropic"] = "openai"
     llm_model: str = "gpt-4.1"
-    llm_temperature: float = 0.0  # RAG answers should be reproducible, not creative
+    llm_temperature: float = 0.0  #* reproducible, not creative
     llm_max_tokens: int = 1024
 
-    # ------------------------------------------------------------- embeddings
+    #* ----------------------------------------------------------- embeddings
     # See docs/01-embeddings.md for how to choose between these.
     embedding_backend: Literal["local", "openai", "voyage"] = "local"
     local_embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
@@ -71,27 +71,28 @@ class Settings(BaseSettings):
     voyage_embedding_model: str = "voyage-3.5"
     embedding_batch_size: int = 64
 
-    # --------------------------------------------------------------- chunking
-    chunk_size: int = 1000       # characters, not tokens (see docs/02)
-    chunk_overlap: int = 150     # ~15% overlap: enough to not sever a sentence
+    #* ------------------------------------------------------------- chunking
+    chunk_size: int = 1000       #* characters, not tokens (see docs/02)
+    chunk_overlap: int = 150     # ~15% overlap: insurance against a bad cut
     min_chunk_chars: int = 80    # drop nav/boilerplate fragments
 
-    # -------------------------------------------------------------- retrieval
-    retrieval_k: int = 20        # wide net: recall stage
-    final_k: int = 5             # narrow: precision stage, what the LLM sees
+    #* ------------------------------------------------------------ retrieval
+    #* The two-stage principle, as two numbers. See docs/03.
+    retrieval_k: int = 20        #* wide net: RECALL stage
+    final_k: int = 5             #* narrow: PRECISION stage, what the LLM sees
     hybrid: bool = True          # dense + BM25 (see docs/03)
     dense_weight: float = 0.6    # weight of the dense leg in hybrid fusion
     mmr_lambda: float = 0.5      # 1.0 = pure relevance, 0.0 = pure diversity
-    use_mmr: bool = False        # MMR *or* reranker; rarely both (docs/04)
+    use_mmr: bool = False        #! MMR *or* reranker; they fight (docs/03 §5)
 
-    # -------------------------------------------------------------- reranking
+    #* ------------------------------------------------------------ reranking
     reranker_backend: Literal["local", "voyage", "none"] = "local"
     local_reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     voyage_reranker_model: str = "rerank-2.5"
     # Documents scoring below this after reranking are dropped entirely.
     # This is the guardrail that lets the system answer "I don't know".
     #
-    # NOTE: the scale is model-specific. The local ms-marco cross-encoder emits
+    #! The scale is MODEL-SPECIFIC. The local ms-marco cross-encoder emits
     # unbounded logits (roughly -11..+11), NOT a 0-1 probability, so 0.0 means
     # "~50% confident" and is far too aggressive - it discards correct answers.
     # -8.0 was calibrated on data/golden.json (see docs/04): it keeps 95% hit
@@ -99,12 +100,12 @@ class Settings(BaseSettings):
     # backends means re-calibrating this. Always tune it on your own eval set.
     relevance_floor: float = -8.0
 
-    # ------------------------------------------------------------------- misc
+    #* ------------------------------------------------------------------ misc
     request_timeout_s: int = 60
     max_retries: int = 3
     log_level: str = "INFO"
 
-    # ------------------------------------------------------------- derived ids
+    #* ----------------------------------------------------------- derived ids
     @property
     def embedding_model_id(self) -> str:
         """The model actually used, whichever backend is active."""

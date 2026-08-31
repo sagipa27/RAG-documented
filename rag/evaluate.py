@@ -122,7 +122,7 @@ def evaluate_retrieval(
         recalls += len(set(found)) / len(relevant) if relevant else 0.0
         precisions += len(found) / len(retrieved) if retrieved else 0.0
 
-        # MRR: reward the rank at which the first relevant document appears.
+        #* MRR: reward the rank at which the first relevant document appears.
         for rank, source in enumerate(retrieved, start=1):
             if source in relevant:
                 reciprocal_ranks += 1 / rank

@@ -15,7 +15,7 @@ WHY HYBRID (DENSE + SPARSE)?
 ----------------------------
 - DENSE (embeddings) understands meaning but is fuzzy about exact strings. It
   will happily rank "ERR_5521" near "ERR_5522".
-- SPARSE (BM25, keyword statistics) is exact and unbeatable on identifiers,
+- SPARSE (BM25, keyword statistics) is exact and =unbeatable on identifiers,
   error codes, product SKUs, surnames, acronyms - and needs no model at all.
   BM25 scores a document by term frequency, damped, weighted by how rare the
   term is across the corpus (IDF), normalised by document length.
@@ -81,13 +81,14 @@ def build_dense_retriever(
 
     search_kwargs: dict[str, Any] = {"k": settings.retrieval_k}
     if metadata_filter:
-        # Enforced inside the store - see the ACL note in vectorstore.py.
+        #! Enforced INSIDE the store. Post-filtering in Python fails open and
+        #! silently shrinks k - see the ACL note in vectorstore.py.
         search_kwargs["filter"] = metadata_filter
 
     if settings.use_mmr:
         search_kwargs.update(
             {
-                # fetch_k is the candidate pool MMR diversifies down to k.
+                #* fetch_k is the candidate pool MMR diversifies down to k.
                 "fetch_k": settings.retrieval_k * 3,
                 "lambda_mult": settings.mmr_lambda,
             }

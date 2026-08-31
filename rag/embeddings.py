@@ -80,7 +80,7 @@ def build_embeddings(settings: Settings = default_settings) -> Embeddings:
         return OpenAIEmbeddings(
             model=settings.openai_embedding_model,
             chunk_size=settings.embedding_batch_size,
-            # OpenAI returns normalised vectors already, so cosine is the right
+            # OpenAI returns 5normalized vectors already, so cosine is the right
             # metric here too - which is what vectorstore.py configures.
             #
             # Optional: dimensions=256 truncates the vector (Matryoshka). A 6x
@@ -94,18 +94,19 @@ def build_embeddings(settings: Settings = default_settings) -> Embeddings:
         return VoyageAIEmbeddings(
             model=settings.voyage_embedding_model,
             batch_size=settings.embedding_batch_size,
-            # Guards against one oversized chunk failing an entire batch.
+            #* Guards against one oversized chunk failing an entire batch.
             truncation=True,
         )
 
-    # Local, offline. First call downloads ~90MB of weights and caches them.
+    #* Local, offline. First call downloads ~90MB of weights and caches them.
     from langchain_huggingface import HuggingFaceEmbeddings
 
     log.info("Embeddings: local %s", settings.local_embedding_model)
     return HuggingFaceEmbeddings(
         model_name=settings.local_embedding_model,
-        # normalize_embeddings=True -> cosine == dot product, and it matches how
-        # this model family was trained. Do not skip it.
+        #! normalize_embeddings=True -> cosine == dot product, and it matches
+        #! how this model family was trained. Dropping it degrades results
+        #! silently: no error, just worse ranking.
         encode_kwargs={
             "normalize_embeddings": True,
             "batch_size": settings.embedding_batch_size,

@@ -62,8 +62,9 @@ from .config import Settings, settings as default_settings
 
 log = logging.getLogger(__name__)
 
-# Ordered by "how big a semantic break is this". The splitter walks this list
-# top-down and stops at the first separator that produces small-enough pieces.
+#* Ordered by "how big a semantic break is this". The splitter walks this list
+#* top-down and stops at the first separator that produces small-enough pieces.
+#* This is why overlap rarely fires on clean markdown - see docs/02.
 SEPARATORS = [
     "\n## ",   # markdown H2 - a whole section
     "\n### ",  # markdown H3
@@ -130,12 +131,12 @@ def chunk_documents(
         current_section: str | None = None
 
         for i, piece in enumerate(pieces):
-            # Carry the last seen heading forward, so chunks *after* a heading
-            # still know which section they belong to.
+            #* Carry the last seen heading forward, so chunks *after* a heading
+            #* still know which section they belong to.
             current_section = _infer_section(piece.page_content) or current_section
 
-            # Filter navigation cruft and stray footers. Cheap, high value:
-            # junk chunks pollute the top-k and crowd out real answers.
+            #* Filter navigation cruft and stray footers. Cheap, high value:
+            #* junk chunks pollute the top-k and crowd out real answers.
             if len(piece.page_content.strip()) < settings.min_chunk_chars:
                 continue
 
@@ -143,7 +144,7 @@ def chunk_documents(
                 {
                     "chunk_index": i,
                     "section": current_section,
-                    # A stable id makes re-ingestion idempotent (see ingest.py).
+                    #* A stable id makes re-ingestion idempotent (see ingest.py).
                     "chunk_id": f"{piece.metadata.get('source_name', 'doc')}::{i}",
                 }
             )

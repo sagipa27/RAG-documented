@@ -50,14 +50,16 @@ log = logging.getLogger(__name__)
 @lru_cache(maxsize=1)
 def _cached_store(collection: str, index_dir: str, backend: str, model: str) -> VectorStore:
     """Cached by the values that define the index, so we build the client once."""
+    #* Cache key includes the embedding model: a different model can never
+    #* reuse another model's client, and therefore never its collection.
     embeddings = build_embeddings(default_settings)
     return Chroma(
         collection_name=collection,
         embedding_function=embeddings,
         persist_directory=index_dir,
-        # Cosine matches our normalised embeddings. Chroma defaults to L2;
-        # leaving that default in place with normalised vectors is a classic
-        # subtle quality bug.
+        #! Cosine matches our normalised embeddings. Chroma defaults to L2;
+        #! leaving that default with normalised vectors is a classic silent
+        #! quality bug - nothing raises, results just get worse.
         collection_metadata={"hnsw:space": "cosine"},
     )
 

@@ -165,7 +165,7 @@ class RagPipeline:
         question: str,
         metadata_filter: dict[str, Any] | None = None,
     ) -> RagAnswer:
-        # ---- Stage 1: recall -------------------------------------------------
+        #* ---- Stage 1: RECALL (cheap, wide) ---------------------------------
         if metadata_filter:
             retriever = build_retriever(self.settings, metadata_filter=metadata_filter)
         else:
@@ -173,10 +173,11 @@ class RagPipeline:
         candidates = retriever.invoke(question)
         log.info("Retrieved %d candidates", len(candidates))
 
-        # ---- Stage 2: precision ---------------------------------------------
+        #* ---- Stage 2: PRECISION (costly, narrow) ---------------------------
         docs = self.reranker.rerank(question, candidates)
 
-        # ---- Guardrail: nothing relevant -> refuse, do not generate ----------
+        #! ---- Guardrail: nothing relevant -> REFUSE, do not generate --------
+        #! This is the single biggest anti-hallucination lever in the system.
         if not docs:
             return RagAnswer(
                 question=question,
@@ -185,7 +186,7 @@ class RagPipeline:
                 diagnostics={"retrieved": len(candidates), "kept": 0, "refused": True},
             )
 
-        # ---- Stage 3: grounded generation -----------------------------------
+        #* ---- Stage 3: grounded generation ----------------------------------
         response = self.chain.invoke(
             {"context": format_context(docs), "question": question}
         )

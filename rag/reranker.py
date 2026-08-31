@@ -68,7 +68,7 @@ class Reranker:
     def __init__(self, settings: Settings = default_settings) -> None:
         self.settings = settings
         self._backend = settings.reranker_backend
-        self._model = None  # lazily loaded: don't pay for it if unused
+        self._model = None  #* lazily loaded: don't pay for it if unused
 
     def _local_model(self):
         if self._model is None:
@@ -87,7 +87,9 @@ class Reranker:
         else:
             scored = self._rerank_local(query, docs)
 
-        # Highest score first, then apply the "I don't know" guardrail.
+        #* Highest score first, then apply the "I don't know" guardrail.
+        #! The floor is calibrated per reranker model - ms-marco emits logits
+        #! (~-11..+11), Voyage returns 0-1. Swapping backends means re-tuning.
         scored.sort(key=lambda pair: pair[1], reverse=True)
         kept = [
             _with_score(doc, score)
@@ -107,7 +109,8 @@ class Reranker:
     # ------------------------------------------------------------- backends
     def _rerank_local(self, query: str, docs: list[Document]) -> list[tuple[Document, float]]:
         model = self._local_model()
-        # One forward pass per (query, document) pair - this is the whole point.
+        #* One forward pass per (query, document) pair - this is the whole point.
+        #* It is also why this can only ever see ~20 candidates, not 1M.
         pairs = [(query, d.page_content) for d in docs]
         scores = model.predict(pairs)
         return list(zip(docs, (float(s) for s in scores)))

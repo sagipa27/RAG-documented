@@ -75,7 +75,7 @@ def load_corpus(settings: Settings = default_settings) -> list[Document]:
         try:
             kwargs = {"encoding": "utf-8"} if loader_cls is TextLoader else {}
             loaded = loader_cls(str(path), **kwargs).load()
-        except Exception:  # one bad file must not kill the whole ingest
+        except Exception:  #* one bad file must not kill the whole ingest
             log.exception("Failed to load %s - skipping", path)
             continue
 
@@ -85,11 +85,11 @@ def load_corpus(settings: Settings = default_settings) -> list[Document]:
                     "source": str(path),
                     "source_name": path.name,
                     "ingested_at": datetime.now(timezone.utc).isoformat(),
-                    # In a real deployment, attach access control here. The
-                    # retriever then filters on it, so a user can never be
-                    # shown - or have the LLM summarise - a document they are
-                    # not entitled to read.
-                    # "tenant_id": ..., "acl_groups": [...],
+                    #! Attach access control HERE in a real deployment. The
+                    #! retriever filters on it, so a user can never have the
+                    #! LLM summarise a document they may not read. A chunk
+                    #! never has to be displayed for its contents to leak.
+                    #? "tenant_id": ..., "acl_groups": [...],
                 }
             )
         docs.extend(loaded)
@@ -108,8 +108,11 @@ def ingest(settings: Settings = default_settings, batch_size: int = 128) -> int:
     chunks = chunk_documents(docs, settings)
     store = get_vectorstore(settings)
 
-    # Stable ids => re-running ingest updates existing rows instead of
-    # duplicating them. This is the idempotency guarantee.
+    #* Stable ids => re-running ingest updates existing rows instead of
+    #* duplicating them. This is the idempotency guarantee: run `ingest`
+    #* twice and `status` still reports the same chunk count.
+    # TODO: incremental ingest - skip unchanged sources by content hash, and
+    # TODO: DELETE chunks whose source file is gone (see docs/02, docs/06).
     ids = [c.metadata["chunk_id"] for c in chunks]
 
     for start in range(0, len(chunks), batch_size):

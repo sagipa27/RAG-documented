@@ -14,6 +14,23 @@ Read the modules in pipeline order - each one is a lesson:
     evaluate.py    measuring retrieval and generation separately
 
 Prose walkthroughs live in ../docs/.
+
+COMMENT LEGEND (Better Comments plugin)
+---------------------------------------
+Inline comments are tagged so the colour tells you how to read the line:
+
+    #*  THE INSIGHT      why this design, not just what the code does.
+                         Read these first; they are the teaching payload.
+    #!  THE TRAP         a silent failure. Nothing raises, results just get
+                         worse. These are the lines that cost people weeks.
+    #?  OPEN QUESTION    a decision point, or code you would add in production.
+    # TODO:              a known, deliberate gap in this implementation.
+
+Untagged comments are ordinary "what this line does" notes.
+
+The #! tag is the important one. Almost every hard bug in a RAG system is
+"wrong but not broken" - a mismatched distance metric, a tokenisation
+mismatch, a filter applied too late. None of them throw.
 """
 
 from .config import Settings, settings
